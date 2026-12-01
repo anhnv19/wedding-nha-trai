@@ -16,8 +16,6 @@
 
   const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
   const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  const HEAVENLY_STEMS = ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'];
-  const EARTHLY_BRANCHES = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'];
   // Sample text includes Vietnamese letters so the vietnamese unicode-range subset of each font is fetched too.
   const FONT_SAMPLE_TEXT = 'Aa Ăă Đđ Ơơ Ưư ộ ừ ể &';
   const FONTS_TO_PRELOAD = [
@@ -139,10 +137,6 @@
     return { day, month, year, leap };
   }
 
-  function lunarYearName(year) {
-    return `${HEAVENLY_STEMS[(year + 6) % 10]} ${EARTHLY_BRANCHES[(year + 8) % 12]}`;
-  }
-
   /* ---------- Dates ---------- */
 
   function parseDateTime(value) {
@@ -176,7 +170,7 @@
         dotted: `${pad(dt.d)} · ${pad(dt.m)} · ${dt.y}`,
         short: `${pad(dt.d)}.${pad(dt.m)}.${dt.y}`,
         'month-en': MONTHS_EN[dt.m - 1],
-        lunar: `(Tức ngày ${lunar.day} tháng ${lunar.month}${lunar.leap ? ' nhuận' : ''} năm ${lunarYearName(lunar.year)})`,
+        lunar: `(Tức ngày ${lunar.day <= 10 ? 'mùng ' : ''}${lunar.day} tháng ${lunar.month}${lunar.leap ? ' nhuận' : ''} Âm lịch năm ${lunar.year})`,
       };
       $$('[data-part]', el).forEach((part) => {
         if (part.dataset.part in parts) part.textContent = parts[part.dataset.part];
