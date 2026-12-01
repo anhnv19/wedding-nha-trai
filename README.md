@@ -48,6 +48,8 @@ Chỉ cần sửa `data-datetime`: thứ trong tuần, ngày âm lịch (tính t
 
 **Ảnh xem trước khi gửi link qua Zalo/Facebook:** dùng `assets/images/og-image.jpg` (1200×630, cắt từ `assets/anh-cuoi-2/10.jpeg`). Mỗi lần thay ảnh thì tăng số `?v=` ở cuối URL ảnh trong `og:image`, `og:image:secure_url`, `twitter:image` (hiện là `?v=2`). Các thẻ `og:image`, `og:url`, `canonical` trong `<head>` phải là đường dẫn đầy đủ `https://wedding-linhanh.vercel.app/...`; đổi tên miền thì sửa cả 5 chỗ. Zalo/Facebook lưu preview cũ khá lâu: sau khi deploy, làm mới ở https://developers.facebook.com/tools/debug/ (bấm "Scrape Again"; link `?to=` dùng chung preview với link gốc nhờ `og:url`). Zalo: https://developers.zalo.me/tools/debug-sharing (bấm "Sửa lỗi" → "Thu thập lại"); Zalo lưu preview riêng cho từng link nên link `?to=` nào bị preview cũ thì thêm `&v=2`. Nếu thay ảnh preview, giữ JPG 1200×630 và thêm `?v=2` vào URL `og:image`/`twitter:image`.
 
+**Icon trang (favicon):** `apple-touch-icon.png` (180×180, iMessage/Slack/iPhone dùng) và `favicon-32x32.png` ở thư mục gốc, khai báo trong `<head>` cạnh icon SVG trái tim. Phải để ở thư mục gốc vì iPhone tự tìm `/apple-touch-icon.png`.
+
 ## Đưa thiệp lên mạng (miễn phí)
 
 - **Netlify Drop:** kéo thả cả thư mục vào https://app.netlify.com/drop là có link ngay.
