@@ -4,11 +4,14 @@
   const CONFIG = {
     albumAutoplayMs: 3500,
     // Loading screen: shown at least this long so it never just flashes, and never longer than the cap on slow networks.
-    loaderMinMs: 1500,
-    loaderMaxMs: 8000,
+    loaderMinMs: 900,
+    loaderMaxMs: 6000,
+    // Opens the invitation by itself when the guest has not tapped "Mở thiệp" this long after the cover appears.
+    autoOpenCover: true,
+    autoOpenCoverDelayMs: 2000,
     // Slow automatic scroll after "Mở thiệp"; any touch, wheel or key press stops it.
     autoScrollDelayMs: 900,
-    autoScrollPxPerSecond: 40,
+    autoScrollPxPerSecond: 70,
     // Personal greeting on the cover: ?to=<name> (or ?khach=<name>) in the link sent to each guest.
     guestNameParams: ['to', 'khach'],
     guestNameMaxLength: 60,
@@ -30,6 +33,8 @@
     '600 1em "Montserrat"',
   ];
   const DIALOG_CLOSE_MS = 260;
+  // Delay + duration of the .cover__card-wrap fade-in in style.css.
+  const COVER_APPEAR_MS = 1300;
   const GIFT_OPEN_DELAY_MS = 380;
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -252,8 +257,10 @@
     const percent = $('#loader-percent');
     if (!loader || !bar || !percent) {
       document.body.classList.add('is-ready');
-      return;
+      return Promise.resolve();
     }
+    let markPageReady;
+    const pageReady = new Promise((resolve) => { markPageReady = resolve; });
 
     const mainStylesheet = stylesheetReady($('#main-css'));
     const tasks = [
@@ -275,6 +282,7 @@
         window.scrollTo(0, 0);
         loader.classList.add('is-done');
         document.body.classList.add('is-ready');
+        markPageReady();
         window.setTimeout(() => loader.remove(), 1300);
       }, Math.max(0, CONFIG.loaderMinMs - performance.now()));
     };
@@ -283,7 +291,7 @@
     const tick = () => {
       const complete = stylesReady && (timedOut || done === tasks.length);
       const target = complete ? 1 : Math.min(done / tasks.length, 0.98);
-      shown += (target - shown) * 0.08;
+      shown += (target - shown) * 0.14;
       if (complete && shown > 0.996) shown = 1;
       bar.style.transform = `scaleX(${shown.toFixed(4)})`;
       percent.textContent = `${Math.round(shown * 100)}%`;
@@ -291,6 +299,7 @@
       else finish();
     };
     window.requestAnimationFrame(tick);
+    return pageReady;
   }
 
   /* ---------- Cover & music ---------- */
@@ -315,11 +324,29 @@
       if (audio.paused) audio.play().catch(sync);
       else audio.pause();
     });
+
+    // Browsers block sound until the guest interacts, e.g. when the invitation opened by itself.
+    const GESTURE_EVENTS = ['pointerup', 'touchend', 'keydown'];
+    const retryOnGesture = (event) => {
+      if (!audio.paused || button.contains(event.target)) return;
+      audio.play().catch(sync);
+    };
+    const playOnNextGesture = () => {
+      if (audio.error) return;
+      GESTURE_EVENTS.forEach((type) => window.addEventListener(type, retryOnGesture, { passive: true }));
+      audio.addEventListener('playing', () => {
+        GESTURE_EVENTS.forEach((type) => window.removeEventListener(type, retryOnGesture));
+      }, { once: true });
+    };
+
     return {
       // iOS ignores preload, so metadata never arrives before the first play(); show the button here instead.
       play() {
         showButton();
-        audio.play().catch(sync);
+        audio.play().catch(() => {
+          sync();
+          playOnNextGesture();
+        });
       },
     };
   }
@@ -364,16 +391,18 @@
     if (!cover || !button) {
       reveal();
       unlock();
-      return;
+      return () => {};
     }
-    button.addEventListener('click', () => {
+    const open = () => {
       if (cover.classList.contains('is-opening')) return;
       music.play();
       if (!reducedMotion) burstHearts(button);
       cover.classList.add('is-opening');
       window.setTimeout(reveal, reducedMotion ? 0 : 1000);
       window.setTimeout(unlock, reducedMotion ? 50 : 1800);
-    });
+    };
+    button.addEventListener('click', open);
+    return open;
   }
 
   /* ---------- Auto scroll ---------- */
@@ -768,7 +797,7 @@
 
   fillEventDates();
   renderCalendar();
-  setupLoadingScreen();
+  const pageReady = setupLoadingScreen();
   showGuestName(readGuestName());
 
   const autoScroll = setupAutoScroll();
@@ -783,8 +812,11 @@
   const openLightbox = setupLightbox(dialogs, () => album && album.resume());
   album = setupAlbum(openLightbox);
 
-  setupCover(setupMusic(), {
+  const openInvitation = setupCover(setupMusic(), {
     onReveal: setupReveal,
     onUnlock: () => autoScroll.start(CONFIG.autoScrollDelayMs),
   });
+  if (CONFIG.autoOpenCover) {
+    pageReady.then(() => window.setTimeout(openInvitation, COVER_APPEAR_MS + CONFIG.autoOpenCoverDelayMs));
+  }
 })();

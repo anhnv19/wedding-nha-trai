@@ -37,6 +37,7 @@ assets/music/              Nhạc nền (bạn tự thêm)
 | Mã QR mừng cưới | file `assets/images/qr-chu-re.jpg` (chỉ có QR chú rể). Khi chưa có file, khung QR hiện icon và dòng "Mã QR sẽ sớm được cập nhật" |
 | Nhạc nền | đặt file vào `assets/music/music.mp3` (phát khi bấm "Mở thiệp"; nút nhạc góc phải dưới tự ẩn nếu không có file) |
 | Tốc độ tự cuộn, thời gian loading | `CONFIG` ở đầu `assets/js/main.js` (`autoScrollPxPerSecond`, `loaderMinMs`, `loaderMaxMs`) |
+| Tự mở thiệp | `CONFIG.autoOpenCover` ở đầu `assets/js/main.js`: `true` thì thiệp tự mở nếu khách không bấm "Mở thiệp" sau `autoOpenCoverDelayMs` (hiện là 2000 = 2 giây, tính từ lúc bìa hiện xong); `false` để tắt. Trình duyệt chặn nhạc khi chưa có thao tác, nên lúc tự mở nhạc sẽ phát ở lần chạm đầu tiên của khách |
 | Lời cảm ơn cuối trang | đoạn `thanks__text` trong `<footer class="thanks">` |
 
 Chỉ cần sửa `data-datetime`: thứ trong tuần, ngày âm lịch (tính tự động), ngày trên bìa, màn hình loading và lịch tháng có trái tim sẽ tự cập nhật theo.
