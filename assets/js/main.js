@@ -7,11 +7,11 @@
     loaderMinMs: 900,
     loaderMaxMs: 6000,
     // Opens the invitation by itself when the guest has not tapped "Mở thiệp" this long after the cover appears.
-    autoOpenCover: true,
+    autoOpenCover: false,
     autoOpenCoverDelayMs: 2000,
     // Slow automatic scroll after "Mở thiệp"; any touch, wheel or key press stops it.
     autoScrollDelayMs: 900,
-    autoScrollPxPerSecond: 70,
+    autoScrollPxPerSecond: 100,
     // Personal greeting on the cover: ?to=<name> (or ?khach=<name>) in the link sent to each guest.
     guestNameParams: ['to', 'khach'],
     guestNameMaxLength: 60,
