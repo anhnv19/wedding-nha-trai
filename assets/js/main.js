@@ -611,9 +611,10 @@
       thumb.className = 'lightbox__thumb';
       thumb.setAttribute('aria-label', `Xem ảnh ${n + 1}`);
       const img = document.createElement('img');
+      // Set before src: a detached image with src set starts downloading at once.
+      img.loading = 'lazy';
       img.src = photo.small;
       img.alt = '';
-      img.loading = 'lazy';
       thumb.append(img);
       thumb.addEventListener('click', () => show(n));
       thumbs.append(thumb);
@@ -703,6 +704,21 @@
         dialogs.open(dialog);
       }, reducedMotion ? 0 : GIFT_OPEN_DELAY_MS);
     });
+  }
+
+  // Coverflow cards and closed dialogs would only fetch their lazy images once shown, so start them early.
+  function loadImagesBeforeReaching(section, images) {
+    const loadNow = () => images.forEach((img) => { img.loading = 'eager'; });
+    if (!section || !('IntersectionObserver' in window)) {
+      loadNow();
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      loadNow();
+    }, { rootMargin: '1500px 0px' });
+    observer.observe(section);
   }
 
   function setupQrCodes() {
@@ -804,6 +820,8 @@
   const dialogs = setupDialogs(autoScroll.stop);
   setupGiftBox(dialogs);
   setupQrCodes();
+  loadImagesBeforeReaching($('#album'), $$('#coverflow img'));
+  loadImagesBeforeReaching($('#gift'), $$('.qr__img'));
   setupParallax();
   setupAnchorLinks(autoScroll);
   pauseAnimationsOutOfView();

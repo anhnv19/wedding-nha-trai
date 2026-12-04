@@ -33,7 +33,7 @@ assets/music/              Nhạc nền (bạn tự thêm)
 | Địa điểm tiệc | chữ trong `id="venue-address"`, link bản đồ trong `<iframe class="venue__map">`, link "Chỉ đường" |
 | Ảnh trong phong bì | `src` của ảnh trong `envelope__frame` (hiện là `assets/anh-cuoi-2/small/1.jpeg`; độ phóng to chỉnh ở `.envelope__frame img` trong `style.css`) |
 | Ảnh lớn "Just Married" và "Thank you" | `src` + `srcset` của `banner__img` (ảnh 11) và `thanks__img` (ảnh 12); `srcset` liệt kê bản nhỏ và bản gốc để điện thoại màn hình nét tự chọn bản gốc |
-| Album ảnh | mỗi dòng `<button class="coverflow__item">` có `src` (bản nhỏ trong `assets/anh-cuoi-2/small/`) và `data-full` (ảnh gốc, mở khi bấm xem). Thêm ảnh mới thì tạo bản nhỏ: `sips -Z 1000 assets/anh-cuoi-2/14.jpeg --out assets/anh-cuoi-2/small/14.jpeg` |
+| Album ảnh | mỗi dòng `<button class="coverflow__item">` có `src` (bản nhỏ trong `assets/anh-cuoi-2/small/`) và `data-full` (ảnh gốc, mở khi bấm xem). Giữ `loading="lazy"` trên ảnh: ảnh album (và QR) chỉ bắt đầu tải khi khách cuộn còn cách khoảng 1500px, nên màn hình chờ không phải đợi chúng. Thêm ảnh mới thì tạo bản nhỏ: `sips -Z 1000 assets/anh-cuoi-2/14.jpeg --out assets/anh-cuoi-2/small/14.jpeg` |
 | Mã QR mừng cưới | file `assets/images/qr-chu-re.jpg` (chỉ có QR chú rể). Khi chưa có file, khung QR hiện icon và dòng "Mã QR sẽ sớm được cập nhật" |
 | Nhạc nền | đặt file vào `assets/music/music.mp3` (phát khi bấm "Mở thiệp"; nút nhạc góc phải dưới tự ẩn nếu không có file) |
 | Tốc độ tự cuộn, thời gian loading | `CONFIG` ở đầu `assets/js/main.js` (`autoScrollPxPerSecond`, `loaderMinMs`, `loaderMaxMs`) |
